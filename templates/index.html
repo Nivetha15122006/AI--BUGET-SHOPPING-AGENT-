@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Budget Shopping Assistant</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <h1 class="nav-title"><i class="fas fa-shopping-cart"></i> Smart Budget Shopping</h1>
+            <div class="nav-links">
+                <button class="nav-btn active" onclick="showSection('home')"><i class="fas fa-home"></i> Home</button>
+                <button class="nav-btn" onclick="showSection('products')"><i class="fas fa-box"></i> Products</button>
+                <button class="nav-btn" onclick="showSection('history')"><i class="fas fa-history"></i> History</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <!-- Home Section -->
+        <section id="home" class="section active">
+            <div class="card">
+                <h2><i class="fas fa-shopping-basket"></i> Plan Your Smart Shopping</h2>
+                <form id="shopping-form">
+                    <div class="form-group">
+                        <label for="budget"><i class="fas fa-wallet"></i> Total Budget (₹)</label>
+                        <input type="number" id="budget" required min="1" placeholder="Enter your budget">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="carry-balance"><i class="fas fa-piggy-bank"></i> Carry Forward Balance (₹)</label>
+                        <input type="number" id="carry-balance" value="0" min="0" placeholder="Previous balance">
+                        <small>Balance from previous shopping</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="mode"><i class="fas fa-sliders-h"></i> Shopping Mode</label>
+                        <select id="mode" required>
+                            <option value="">Select Your Shopping Style</option>
+                            <option value="Save More">💰 Save More - Budget Friendly</option>
+                            <option value="Balanced">⚖️ Balanced - Quality & Price</option>
+                            <option value="Luxury">🎆 Luxury - Premium Quality</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-list"></i> Select Shopping Categories</label>
+                        <div class="category-buttons">
+                            <button type="button" class="category-btn" data-category="groceries">
+                                <i class="fas fa-bread-slice"></i>
+                                <span>Groceries</span>
+                            </button>
+                            <button type="button" class="category-btn" data-category="fruits">
+                                <i class="fas fa-apple-alt"></i>
+                                <span>Fruits</span>
+                            </button>
+                            <button type="button" class="category-btn" data-category="vegetables">
+                                <i class="fas fa-carrot"></i>
+                                <span>Vegetables</span>
+                            </button>
+                            <button type="button" class="category-btn" data-category="electronics">
+                                <i class="fas fa-laptop"></i>
+                                <span>Electronics</span>
+                            </button>
+                            <button type="button" class="category-btn" data-category="clothes">
+                                <i class="fas fa-tshirt"></i>
+                                <span>Clothes</span>
+                            </button>
+                            <button type="button" class="category-btn" data-category="home decor">
+                                <i class="fas fa-home"></i>
+                                <span>Home Decor</span>
+                            </button>
+                            <button type="button" class="category-btn" data-category="supermarket">
+                                <i class="fas fa-store"></i>
+                                <span>Supermarket</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Product Selection Area -->
+                    <div id="product-selection" class="hidden">
+                        <h3><i class="fas fa-check-circle"></i> Select Products & Quantities</h3>
+                        <div id="selected-categories"></div>
+                        <div class="action-buttons">
+                            <button type="button" id="clear-selection" class="btn-secondary">
+                                <i class="fas fa-trash"></i> Clear All
+                            </button>
+                            <button type="submit" class="btn-primary">
+                                <i class="fas fa-magic"></i> Generate Smart Plan
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Budget Overflow Section -->
+            <div id="budget-overflow" class="card hidden">
+                <h2><i class="fas fa-exclamation-triangle"></i> Budget Exceeded!</h2>
+                <div id="overflow-message"></div>
+                <div id="overflow-items"></div>
+                <div class="overflow-actions">
+                    <button onclick="proceedWithExclusions()" class="btn-success">
+                        <i class="fas fa-check"></i> Proceed with Selected Items
+                    </button>
+                    <button onclick="editPlan()" class="btn-secondary">
+                        <i class="fas fa-edit"></i> Modify Selection
+                    </button>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div id="results" class="card hidden">
+                <h2><i class="fas fa-chart-line"></i> Your Smart Shopping Plan</h2>
+                <div id="plan-summary"></div>
+                <div id="selected-products"></div>
+                <div id="explanations"></div>
+                <div id="excluded-reminders"></div>
+                <div class="result-actions">
+                    <button onclick="savePlan()" class="btn-success">
+                        <i class="fas fa-save"></i> Save & Start New Shopping
+                    </button>
+                    <button onclick="editPlan()" class="btn-secondary">
+                        <i class="fas fa-edit"></i> Edit Selection
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Products Section -->
+        <section id="products" class="section">
+            <div class="card">
+                <h2><i class="fas fa-boxes"></i> Product Management</h2>
+                
+                <!-- Add Product Form -->
+                <div class="product-form">
+                    <h3>Add New Product</h3>
+                    <form id="add-product-form">
+                        <div class="form-row">
+                            <input type="text" id="product-name" placeholder="Product Name" required>
+                            <select id="product-category" required>
+                                <option value="">Category</option>
+                                <option value="groceries">Groceries</option>
+                                <option value="vegetables">Vegetables</option>
+                                <option value="fruits">Fruits</option>
+                                <option value="electronics">Electronics</option>
+                                <option value="clothes">Clothes</option>
+                                <option value="home decor">Home Decor</option>
+                                <option value="supermarket">Supermarket</option>
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <input type="number" id="product-price" placeholder="Price (₹)" required min="1">
+                            <input type="number" id="product-rating" placeholder="Rating (1-5)" required min="1" max="5" step="0.1">
+                            <input type="number" id="product-delivery" placeholder="Delivery Days" required min="1">
+                            <input type="text" id="product-brand" placeholder="Brand" required>
+                        </div>
+                        <button type="submit" class="btn-primary">Add Product</button>
+                    </form>
+                </div>
+
+                <!-- Search Products -->
+                <div class="search-section">
+                    <input type="text" id="search-products" placeholder="Search products...">
+                    <select id="filter-category">
+                        <option value="">All Categories</option>
+                        <option value="groceries">Groceries</option>
+                        <option value="vegetables">Vegetables</option>
+                        <option value="fruits">Fruits</option>
+                        <option value="electronics">Electronics</option>
+                        <option value="clothes">Clothes</option>
+                        <option value="home decor">Home Decor</option>
+                        <option value="supermarket">Supermarket</option>
+                    </select>
+                </div>
+
+                <!-- Products Table -->
+                <div class="table-container">
+                    <table id="products-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Rating</th>
+                                <th>Delivery</th>
+                                <th>Brand</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="products-tbody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- History Section -->
+        <section id="history" class="section">
+            <div class="card">
+                <h2><i class="fas fa-history"></i> Shopping History</h2>
+                <div id="history-container">
+                </div>
+                
+                <!-- Shopping Reminders -->
+                <div id="shopping-reminders" class="card hidden">
+                    <h3><i class="fas fa-bell"></i> Items for Next Shopping</h3>
+                    <div id="reminder-items"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Edit Product Modal -->
+    <div id="edit-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeEditModal()">&times;</span>
+            <h3><i class="fas fa-edit"></i> Edit Product</h3>
+            <form id="edit-product-form">
+                <input type="hidden" id="edit-product-id">
+                <div class="form-group">
+                    <label>Product Name</label>
+                    <input type="text" id="edit-product-name" required>
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="edit-product-category" required>
+                        <option value="groceries">Groceries</option>
+                        <option value="vegetables">Vegetables</option>
+                        <option value="fruits">Fruits</option>
+                        <option value="electronics">Electronics</option>
+                        <option value="clothes">Clothes</option>
+                        <option value="home decor">Home Decor</option>
+                        <option value="supermarket">Supermarket</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Price (₹)</label>
+                    <input type="number" id="edit-product-price" required min="1">
+                </div>
+                <div class="form-group">
+                    <label>Rating (1-5)</label>
+                    <input type="number" id="edit-product-rating" required min="1" max="5" step="0.1">
+                </div>
+                <div class="form-group">
+                    <label>Delivery Days</label>
+                    <input type="number" id="edit-product-delivery" required min="1">
+                </div>
+                <div class="form-group">
+                    <label>Brand</label>
+                    <input type="text" id="edit-product-brand" required>
+                </div>
+                <button type="submit" class="btn-primary">
+                    <i class="fas fa-save"></i> Update Product
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
